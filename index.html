@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Let AI Prompt You</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-dark: #08080c;
+            --bg-card: #111118;
+            --text-primary: #f0f0f2;
+            --text-secondary: #8a8a96;
+            --accent: #c9a66b;
+            --accent-dim: rgba(201, 166, 107, 0.15);
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        /* Layout */
+        .presentation-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        /* Chapter Navigation */
+        .chapter-nav {
+            width: 280px;
+            background: var(--bg-card);
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255,255,255,0.06);
+        }
+        
+        .nav-title {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 32px;
+        }
+        
+        .chapter-list {
+            list-style: none;
+            flex: 1;
+        }
+        
+        .chapter-item {
+            padding: 14px 16px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-secondary);
+            position: relative;
+        }
+        
+        .chapter-item:hover {
+            background: rgba(255,255,255,0.04);
+        }
+        
+        .chapter-item.active {
+            background: var(--accent-dim);
+            color: var(--accent);
+            font-weight: 500;
+        }
+        
+        .chapter-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 0 2px 2px 0;
+        }
+        
+        .chapter-number {
+            font-size: 11px;
+            opacity: 0.5;
+            margin-right: 8px;
+        }
+        
+        .chapter-text {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .chapter-item.revealed .chapter-text {
+            opacity: 1;
+        }
+        
+        .chapter-item.active .chapter-text {
+            opacity: 1;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+        }
+        
+        /* Slide Counter */
+        .slide-counter {
+            position: absolute;
+            top: 32px;
+            right: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .slide-counter .current {
+            color: var(--text-primary);
+            font-size: 18px;
+        }
+        
+        /* Slides */
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            height: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .slide.active {
+            display: flex;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Typography */
+        h1 {
+            font-size: 56px;
+            font-weight: 600;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin-bottom: 24px;
+        }
+        
+        h2 {
+            font-size: 42px;
+            font-weight: 500;
+            line-height: 1.2;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+        }
+        
+        h3 {
+            font-size: 28px;
+            font-weight: 500;
+            line-height: 1.3;
+            margin-bottom: 16px;
+        }
+        
+        .subtitle {
+            font-size: 22px;
+            color: var(--text-secondary);
+            font-weight: 400;
+            line-height: 1.5;
+            max-width: 700px;
+        }
+        
+        .accent {
+            color: var(--accent);
+        }
+        
+        .dim {
+            color: var(--text-secondary);
+        }
+        
+        /* Clarity Visual - Combined Slide 1 */
+        .clarity-hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .clarity-diagram {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            margin-top: 48px;
+        }
+        
+        .clarity-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .clarity-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+        
+        .clarity-icon.crossed {
+            background: rgba(107, 114, 128, 0.15);
+            border: 1px solid rgba(107, 114, 128, 0.3);
+            position: relative;
+        }
+        
+        .clarity-icon.crossed::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: #6b7280;
+            transform: rotate(-45deg);
+        }
+        
+        .clarity-icon.highlight {
+            background: var(--accent);
+            color: var(--bg-dark);
+        }
+        
+        .clarity-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .clarity-label.highlight {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        
+        /* Comparison Visual */
+        .comparison {
+            display: flex;
+            gap: 60px;
+            align-items: center;
+            margin-top: 40px;
+        }
+        
+        .comparison-side {
+            flex: 1;
+            max-width: 400px;
+        }
+        
+        .comparison-label {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+            color: var(--text-secondary);
+        }
+        
+        .comparison-side.bad .comparison-label {
+            color: #6b7280;
+        }
+        
+        .comparison-side.good .comparison-label {
+            color: var(--accent);
+        }
+        
+        .comparison-vs {
+            font-size: 18px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        /* Question Dump Visual */
+        .question-dump {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding: 24px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        
+        .question-block {
+            width: 100%;
+            aspect-ratio: 1;
+            background: rgba(107, 114, 128, 0.3);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #6b7280;
+        }
+        
+        /* iMessage-style Chat Visual */
+        .imessage-chat {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            min-width: 280px;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+        }
+
+        .chat-bubble.ai {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-bubble.user {
+            align-self: flex-end;
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-label {
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+            opacity: 0.6;
+        }
+
+        .chat-bubble.ai .chat-label {
+            color: var(--accent);
+        }
+
+        .chat-bubble.user .chat-label {
+            color: var(--bg-dark);
+            opacity: 0.7;
+        }
+        
+        /* Four Layers Stack */
+        .layers-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 40px;
+        }
+        
+        .layer-block {
+            padding: 28px 32px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .layer-block.swappable {
+            background: linear-gradient(135deg, rgba(201, 166, 107, 0.15) 0%, rgba(201, 166, 107, 0.05) 100%);
+            border: 1px solid rgba(201, 166, 107, 0.3);
+        }
+        
+        .layer-block.fixed {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .layer-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .layer-block.swappable .layer-number {
+            background: var(--accent);
+            color: var(--bg-dark);
+        }
+        
+        .layer-block.fixed .layer-number {
+            background: rgba(255,255,255,0.1);
+            color: var(--text-primary);
+        }
+        
+        .layer-info {
+            flex: 1;
+        }
+        
+        .layer-name {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .layer-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .layer-tag {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+        
+        .layer-block.swappable .layer-tag {
+            background: rgba(201, 166, 107, 0.2);
+            color: var(--accent);
+        }
+        
+        .layer-block.fixed .layer-tag {
+            background: rgba(255,255,255,0.08);
+            color: var(--text-secondary);
+        }
+        
+        /* Role Formula */
+        .role-formula {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-top: 48px;
+            padding: 40px 48px;
+            background: var(--accent-dim);
+            border-radius: 16px;
+            border: 1px solid rgba(201, 166, 107, 0.2);
+        }
+        
+        .formula-part {
+            padding: 20px 28px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .formula-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        
+        .formula-text {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .formula-plus {
+            font-size: 32px;
+            color: var(--accent);
+            font-weight: 300;
+        }
+        
+        /* Goal Types */
+        .goal-types {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 40px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .goal-type {
+            padding: 24px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.06);
+            text-align: left;
+        }
+        
+        .goal-type-label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        
+        .goal-type-text {
+            font-size: 15px;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+        
+        /* Quote Block */
+        .quote-block {
+            max-width: 800px;
+            padding: 48px;
+            background: var(--accent-dim);
+            border-radius: 16px;
+            border-left: 4px solid var(--accent);
+            text-align: left;
+            margin-top: 40px;
+        }
+        
+        .quote-text {
+            font-size: 22px;
+            font-weight: 400;
+            line-height: 1.6;
+            font-style: italic;
+            color: var(--text-primary);
+        }
+        
+        /* Example List */
+        .example-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .example-item {
+            padding: 20px 24px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            border-left: 3px solid var(--accent);
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .example-item .domain {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        
+        /* Prompt Display */
+        .prompt-display {
+            width: 100%;
+            max-width: 900px;
+            text-align: left;
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 32px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .prompt-section {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        
+        .prompt-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .prompt-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .prompt-label.role { color: #f59e0b; }
+        .prompt-label.goal { color: #10b981; }
+        .prompt-label.mechanic { color: #6366f1; }
+        .prompt-label.guardrails { color: #ec4899; }
+        
+        .prompt-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-primary);
+        }
+        
+        .prompt-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .prompt-label.role .prompt-dot { background: #f59e0b; }
+        .prompt-label.goal .prompt-dot { background: #10b981; }
+        .prompt-label.mechanic .prompt-dot { background: #6366f1; }
+        .prompt-label.guardrails .prompt-dot { background: #ec4899; }
+        
+        /* Three Pillars */
+        .three-pillars {
+            display: flex;
+            gap: 32px;
+            margin-top: 48px;
+        }
+        
+        .pillar {
+            flex: 1;
+            padding: 36px 28px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.06);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .pillar-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            background: rgba(255,255,255,0.06);
+        }
+        
+        .pillar-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+        
+        .pillar-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        /* Three Keys - Refined */
+        .keys-refined {
+            display: flex;
+            gap: 32px;
+            margin-top: 64px;
+        }
+        
+        .key-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .key-visual {
+            width: 180px;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+        
+        .key-label {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--accent);
+            letter-spacing: 0.5px;
+        }
+        
+        /* Waveform - Dictation */
+        .waveform {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 80px;
+        }
+        
+        .waveform span {
+            width: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+            transition: height 0.3s ease;
+        }
+        
+        /* Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .toggle-track {
+            display: flex;
+            background: rgba(255,255,255,0.06);
+            border-radius: 40px;
+            padding: 6px;
+            gap: 4px;
+        }
+        
+        .toggle-option {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-option.active {
+            background: var(--accent-dim);
+        }
+        
+        .toggle-dot {
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-dot.fast {
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+        }
+        
+        .toggle-dot.deep {
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.25);
+        }
+        
+        .toggle-labels {
+            display: flex;
+            gap: 40px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+        }
+        
+        .toggle-labels span.active {
+            color: var(--accent);
+        }
+        
+        /* Context Fill */
+        .context-fill {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .fill-container {
+            width: 140px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .fill-line {
+            height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+            opacity: 0.8;
+        }
+        
+        .fill-line:nth-child(1) { opacity: 1; }
+        .fill-line:nth-child(2) { opacity: 0.8; }
+        .fill-line:nth-child(3) { opacity: 0.9; }
+        .fill-line:nth-child(4) { opacity: 0.6; }
+        .fill-line:nth-child(5) { opacity: 0.7; }
+        
+        /* Questioner Visual (Slide 2) */
+        .questioner-visual {
+            margin-top: 56px;
+        }
+        
+        .question-chain {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .chain-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .chain-bubble {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .chain-bubble.question {
+            background: var(--accent);
+            color: var(--bg-dark);
+        }
+        
+        .chain-bubble.deeper {
+            background: var(--accent);
+            color: var(--bg-dark);
+            width: 72px;
+            height: 72px;
+            font-size: 28px;
+        }
+        
+        .chain-bubble.answer {
+            background: rgba(255,255,255,0.1);
+            color: var(--text-secondary);
+            font-size: 18px;
+        }
+        
+        .chain-bubble.clarity {
+            background: var(--accent-dim);
+            border: 2px solid var(--accent);
+            font-size: 28px;
+        }
+        
+        .chain-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .chain-label.accent {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        
+        .chain-arrow {
+            font-size: 24px;
+            color: var(--text-secondary);
+            opacity: 0.5;
+            margin-top: -24px;
+        }
+        
+        .questioner-note {
+            margin-top: 48px;
+            font-size: 20px;
+            color: var(--text-secondary);
+        }
+        
+        /* Sweet Spot Visual */
+        .sweet-spot {
+            display: flex;
+            align-items: flex-end;
+            gap: 24px;
+            margin-top: 48px;
+            padding: 40px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 16px;
+        }
+        
+        .spot-bar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .spot-fill {
+            width: 80px;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+        }
+        
+        .spot-bar.low .spot-fill {
+            height: 60px;
+            background: rgba(107, 114, 128, 0.4);
+        }
+        
+        .spot-bar.sweet .spot-fill {
+            height: 160px;
+            background: linear-gradient(180deg, var(--accent) 0%, rgba(201, 166, 107, 0.6) 100%);
+        }
+        
+        .spot-bar.high .spot-fill {
+            height: 100px;
+            background: rgba(107, 114, 128, 0.4);
+        }
+        
+        .spot-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .spot-bar.sweet .spot-label {
+            color: var(--accent);
+        }
+        
+        .spot-bar:not(.sweet) .spot-label {
+            color: var(--text-secondary);
+        }
+        
+        .spot-range {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        /* Compact Recap Grid */
+        .recap-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 40px;
+            width: 100%;
+            max-width: 900px;
+        }
+        
+        .recap-item {
+            padding: 20px 16px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.06);
+            text-align: center;
+        }
+        
+        .recap-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0 auto 12px;
+        }
+        
+        .recap-text {
+            font-size: 13px;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+        
+        /* Navigation Hints */
+        .nav-hint {
+            position: absolute;
+            bottom: 32px;
+            right: 40px;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .nav-key {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation-container">
+        <!-- Chapter Navigation -->
+        <nav class="chapter-nav">
+            <div class="nav-title">Chapters</div>
+            <ul class="chapter-list">
+                <li class="chapter-item active revealed" data-chapter="1">
+                    <span class="chapter-number">01</span><span class="chapter-text">Why This Technique</span>
+                </li>
+                <li class="chapter-item" data-chapter="2">
+                    <span class="chapter-number">02</span><span class="chapter-text">The Core Mechanic</span>
+                </li>
+                <li class="chapter-item" data-chapter="3">
+                    <span class="chapter-number">03</span><span class="chapter-text">The Four Layers</span>
+                </li>
+                <li class="chapter-item" data-chapter="4">
+                    <span class="chapter-number">04</span><span class="chapter-text">Making It Work</span>
+                </li>
+                <li class="chapter-item" data-chapter="5">
+                    <span class="chapter-number">05</span><span class="chapter-text">Recap</span>
+                </li>
+            </ul>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="slide-counter">
+                <span class="current">1</span>/<span class="total">12</span>
+            </div>
+            
+            <!-- CHAPTER 1: Why This Technique -->
+            
+            <!-- Slide 1: Clarity Focus (Combined 1+2) -->
+            <div class="slide active" data-chapter="1">
+                <div class="clarity-hero">
+                    <h1>The real problem is<br>lack of <span class="accent">clarity.</span></h1>
+                    <div class="clarity-diagram">
+                        <div class="clarity-item">
+                            <div class="clarity-icon crossed">📊</div>
+                            <div class="clarity-label">Information</div>
+                        </div>
+                        <div class="clarity-item">
+                            <div class="clarity-icon crossed">🛠️</div>
+                            <div class="clarity-label">Tools</div>
+                        </div>
+                        <div class="clarity-item">
+                            <div class="clarity-icon highlight">💎</div>
+                            <div class="clarity-label highlight">Clarity</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CHAPTER 2: The Core Mechanic -->
+
+            <!-- Slide 3: Survey vs Conversation -->
+            <div class="slide" data-chapter="2">
+                <h2>Survey vs <span class="accent">Conversation</span></h2>
+                <div class="comparison" style="margin-top: 48px;">
+                    <div class="comparison-side bad">
+                        <div class="comparison-label">Survey</div>
+                        <div class="question-dump" style="grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 28px; min-width: 260px;">
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">1</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">2</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">3</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">4</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">5</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">6</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">7</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">8</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">9</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">10</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">11</div>
+                            <div class="question-block" style="font-size: 12px; padding: 12px;">12</div>
+                        </div>
+                        <p style="margin-top: 16px; font-size: 14px; color: var(--text-secondary);">Pre-written. Static.</p>
+                    </div>
+                    <div class="comparison-vs">vs</div>
+                    <div class="comparison-side good">
+                        <div class="comparison-label">Conversation</div>
+                        <div class="imessage-chat">
+                            <div class="chat-bubble ai">
+                                <div class="chat-label">AI</div>
+                                What's the main challenge?
+                            </div>
+                            <div class="chat-bubble user">
+                                <div class="chat-label">You</div>
+                                I can't seem to focus...
+                            </div>
+                            <div class="chat-bubble ai">
+                                <div class="chat-label">AI</div>
+                                When does that happen most?
+                            </div>
+                        </div>
+                        <p style="margin-top: 16px; font-size: 14px; color: var(--accent);">Responds. Adapts.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAPTER 3: The Four Layers -->
+            
+            <!-- Slide 7: Overview -->
+            <div class="slide" data-chapter="3">
+                <h2>The prompt has <span class="accent">four layers.</span></h2>
+                <div class="layers-stack">
+                    <div class="layer-block swappable">
+                        <div class="layer-number">1</div>
+                        <div class="layer-info">
+                            <div class="layer-name">The Role</div>
+                            <div class="layer-desc">Who is AI playing?</div>
+                        </div>
+                        <div class="layer-tag">Swappable</div>
+                    </div>
+                    <div class="layer-block swappable">
+                        <div class="layer-number">2</div>
+                        <div class="layer-info">
+                            <div class="layer-name">The Goal</div>
+                            <div class="layer-desc">What's the interview for?</div>
+                        </div>
+                        <div class="layer-tag">Swappable</div>
+                    </div>
+                    <div class="layer-block fixed">
+                        <div class="layer-number">3</div>
+                        <div class="layer-info">
+                            <div class="layer-name">The Mechanic</div>
+                            <div class="layer-desc">One question at a time</div>
+                        </div>
+                        <div class="layer-tag">Fixed</div>
+                    </div>
+                    <div class="layer-block fixed">
+                        <div class="layer-number">4</div>
+                        <div class="layer-info">
+                            <div class="layer-name">The Guardrails</div>
+                            <div class="layer-desc">Limits and outputs</div>
+                        </div>
+                        <div class="layer-tag">Fixed</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 8: Layer 1 - Role -->
+            <div class="slide" data-chapter="3">
+                <h2>Layer 1: <span class="accent">The Role</span></h2>
+                <div class="role-formula">
+                    <div class="formula-part">
+                        <div class="formula-label">Base</div>
+                        <div class="formula-text">Expert Interviewer</div>
+                    </div>
+                    <div class="formula-plus">+</div>
+                    <div class="formula-part">
+                        <div class="formula-label">Domain</div>
+                        <div class="formula-text">Specialist in [X]</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 9: Layer 2 - Goal -->
+            <div class="slide" data-chapter="3">
+                <h2>Layer 2: <span class="accent">The Goal</span></h2>
+                <p class="subtitle">Not your personal goal. The interview's goal.</p>
+                <div class="goal-types">
+                    <div class="goal-type">
+                        <div class="goal-type-label">Strategy</div>
+                        <div class="goal-type-text">Identify the biggest bottleneck preventing me from reaching my goal</div>
+                    </div>
+                    <div class="goal-type">
+                        <div class="goal-type-label">Extraction</div>
+                        <div class="goal-type-text">Extract the process in my head so I can document it</div>
+                    </div>
+                    <div class="goal-type">
+                        <div class="goal-type-label">Clarity</div>
+                        <div class="goal-type-text">Help me gain clarity on this decision so I can take action</div>
+                    </div>
+                    <div class="goal-type">
+                        <div class="goal-type-label">Preparation</div>
+                        <div class="goal-type-text">Help me prepare for my meeting with [expert]</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 10: Layer 3 - Mechanic -->
+            <div class="slide" data-chapter="3">
+                <h2>Layer 3: <span class="accent">The Mechanic</span></h2>
+                <div class="quote-block" style="margin-top: 40px;">
+                    <div class="quote-text">"Ask me one question at a time. Use my previous response to inform your next question."</div>
+                </div>
+                <p class="subtitle" style="margin-top: 32px; color: var(--accent);">This layer is fixed. Never remove it.</p>
+            </div>
+            
+            <!-- Slide 11: Layer 4 - Guardrails -->
+            <div class="slide" data-chapter="3">
+                <h2>Layer 4: <span class="accent">The Guardrails</span></h2>
+                <div class="example-list" style="margin-top: 40px; max-width: 700px;">
+                    <div class="example-item">
+                        <span class="domain">Stopping condition:</span> Ask a maximum of 30 questions.
+                    </div>
+                    <div class="example-item">
+                        <span class="domain">End output:</span> After the interview, summarize the key insights and provide 2-3 recommended next steps.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 12: Complete Prompt -->
+            <div class="slide" data-chapter="3">
+                <div class="prompt-display">
+                    <div class="prompt-section">
+                        <div class="prompt-label role"><div class="prompt-dot"></div>Role</div>
+                        <div class="prompt-text">You are an expert interviewer who specializes in business growth strategy and helping founders identify what's holding their company back.</div>
+                    </div>
+                    <div class="prompt-section">
+                        <div class="prompt-label goal"><div class="prompt-dot"></div>Goal</div>
+                        <div class="prompt-text">Your goal is to help me figure out why revenue has plateaued and what I should focus on next to break through.</div>
+                    </div>
+                    <div class="prompt-section">
+                        <div class="prompt-label mechanic"><div class="prompt-dot"></div>Mechanic</div>
+                        <div class="prompt-text">Ask me one question at a time. Use my previous response to inform your next question. If I seem confused or uncertain, guide me using context from my previous answers.</div>
+                    </div>
+                    <div class="prompt-section">
+                        <div class="prompt-label guardrails"><div class="prompt-dot"></div>Guardrails</div>
+                        <div class="prompt-text">Ask a maximum of 30 questions. After the interview, summarize the key insights and provide 2-3 recommended next steps.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- CHAPTER 4: Making It Work -->
+            
+            <!-- Slide 13: Three Keys - Refined Visual -->
+            <div class="slide" data-chapter="4">
+                <h2>Three things make or break results.</h2>
+                <div class="keys-refined">
+                    <div class="key-card">
+                        <div class="key-visual">
+                            <div class="waveform">
+                                <span style="height: 24px"></span>
+                                <span style="height: 40px"></span>
+                                <span style="height: 56px"></span>
+                                <span style="height: 44px"></span>
+                                <span style="height: 64px"></span>
+                                <span style="height: 48px"></span>
+                                <span style="height: 32px"></span>
+                            </div>
+                        </div>
+                        <div class="key-label">Dictation</div>
+                    </div>
+                    <div class="key-card">
+                        <div class="key-visual">
+                            <div class="mode-toggle">
+                                <div class="toggle-track">
+                                    <div class="toggle-option active">
+                                        <div class="toggle-dot fast"></div>
+                                    </div>
+                                    <div class="toggle-option">
+                                        <div class="toggle-dot deep"></div>
+                                    </div>
+                                </div>
+                                <div class="toggle-labels">
+                                    <span class="active">Fast</span>
+                                    <span>Deep</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="key-label">Mode</div>
+                    </div>
+                    <div class="key-card">
+                        <div class="key-visual">
+                            <div class="context-fill">
+                                <div class="fill-container">
+                                    <div class="fill-line" style="width: 85%"></div>
+                                    <div class="fill-line" style="width: 70%"></div>
+                                    <div class="fill-line" style="width: 90%"></div>
+                                    <div class="fill-line" style="width: 60%"></div>
+                                    <div class="fill-line" style="width: 75%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="key-label">Context</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 14: Context -->
+            <div class="slide" data-chapter="4">
+                <h2>Give context <span class="accent">upfront.</span></h2>
+                <div class="example-list" style="margin-top: 40px; max-width: 600px;">
+                    <div class="example-item">What you do</div>
+                    <div class="example-item">Your current situation</div>
+                    <div class="example-item">What you've already tried</div>
+                    <div class="example-item">What's making it hard</div>
+                </div>
+            </div>
+            
+            <!-- CHAPTER 5: Recap -->
+            
+            <!-- Slide 15: Combined Recap -->
+            <div class="slide" data-chapter="5">
+                <h2>The Process</h2>
+                <div class="recap-grid">
+                    <div class="recap-item">
+                        <div class="recap-number">1</div>
+                        <div class="recap-text">Pick a challenge</div>
+                    </div>
+                    <div class="recap-item">
+                        <div class="recap-number">2</div>
+                        <div class="recap-text">Set the role</div>
+                    </div>
+                    <div class="recap-item">
+                        <div class="recap-number">3</div>
+                        <div class="recap-text">Set the goal</div>
+                    </div>
+                    <div class="recap-item">
+                        <div class="recap-number">4</div>
+                        <div class="recap-text">Lock the mechanic</div>
+                    </div>
+                    <div class="recap-item">
+                        <div class="recap-number">5</div>
+                        <div class="recap-text">Add guardrails</div>
+                    </div>
+                    <div class="recap-item">
+                        <div class="recap-number">6</div>
+                        <div class="recap-text">Use dictation</div>
+                    </div>
+                    <div class="recap-item">
+                        <div class="recap-number">7</div>
+                        <div class="recap-text">Dump context</div>
+                    </div>
+                    <div class="recap-item">
+                        <div class="recap-number">8</div>
+                        <div class="recap-text">Answer honestly</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation Hint -->
+            <div class="nav-hint">
+                <div class="nav-key">←</div>
+                <div class="nav-key">→</div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Slide data
+        const slides = document.querySelectorAll('.slide');
+        const chapterItems = document.querySelectorAll('.chapter-item');
+        const currentSlideEl = document.querySelector('.slide-counter .current');
+        const totalSlidesEl = document.querySelector('.slide-counter .total');
+        
+        let currentSlide = 0;
+        let revealedChapters = new Set(['1']); // Track which chapters have been revealed
+        
+        // Initialize
+        totalSlidesEl.textContent = slides.length;
+        
+        function updateChapterReveal() {
+            const currentChapter = slides[currentSlide].dataset.chapter;
+            
+            // Build set of chapters that should be revealed (all chapters up to current)
+            const chaptersToReveal = new Set();
+            let foundCurrent = false;
+            
+            chapterItems.forEach(item => {
+                const chapterNum = item.dataset.chapter;
+                if (!foundCurrent) {
+                    chaptersToReveal.add(chapterNum);
+                }
+                if (chapterNum === currentChapter) {
+                    foundCurrent = true;
+                }
+            });
+            
+            // Update revealed state
+            revealedChapters = chaptersToReveal;
+            
+            // Apply to DOM
+            chapterItems.forEach(item => {
+                const chapterNum = item.dataset.chapter;
+                item.classList.toggle('revealed', revealedChapters.has(chapterNum));
+                item.classList.toggle('active', chapterNum === currentChapter);
+            });
+        }
+        
+        function showSlide(index) {
+            // Bounds check
+            if (index < 0) index = 0;
+            if (index >= slides.length) index = slides.length - 1;
+            
+            // Update slides
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+            
+            // Update counter
+            currentSlide = index;
+            currentSlideEl.textContent = currentSlide + 1;
+            
+            // Update chapter nav with progressive reveal
+            updateChapterReveal();
+        }
+        
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+        
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+        
+        // Keyboard navigation only
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+        
+        // Chapter click navigation (only for revealed chapters)
+        chapterItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // Only allow clicking on revealed chapters
+                if (!item.classList.contains('revealed')) return;
+                
+                const targetChapter = item.dataset.chapter;
+                // Find first slide of this chapter
+                for (let i = 0; i < slides.length; i++) {
+                    if (slides[i].dataset.chapter === targetChapter) {
+                        showSlide(i);
+                        break;
+                    }
+                }
+            });
+        });
+        
+        // Initialize chapter reveal state
+        updateChapterReveal();
+    </script>
+</body>
+</html>
